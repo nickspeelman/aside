@@ -1,5 +1,9 @@
 package com.nickspeelman.localjournal.export
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.Alignment
+
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,6 +23,7 @@ import java.io.ByteArrayOutputStream
 import java.time.LocalDate
 import java.time.ZoneId
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ChartExportActions(model: ShareableChart?) {
     val context = LocalContext.current
@@ -49,7 +54,10 @@ fun ChartExportActions(model: ShareableChart?) {
         Text("There isn't enough rated mood data in this view to export.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+    ) {
         OutlinedButton(onClick = {
             makePng { bytes ->
                 scope.launch { withContext(Dispatchers.IO) { ExportFileManager.writeTemp(context, ExportFilename.chart(model.title, model.startDate, model.endDate), bytes) }.also { ExportFileManager.share(context, it, "image/png") } }

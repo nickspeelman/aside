@@ -239,29 +239,32 @@ fun HashtagTrendScreen(
                     zoneId = zoneId
                 )
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .width(24.dp)
-                            .height(4.dp)
-                            .background(
-                                MaterialTheme.colorScheme.primary,
-                                RoundedCornerShape(2.dp)
-                            )
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text("$trendWindowDays-day trend", style = MaterialTheme.typography.labelSmall)
-                    Spacer(Modifier.width(16.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .background(
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-                                CircleShape
-                            )
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text("Individual rating", style = MaterialTheme.typography.labelSmall)
+                ChartLegend {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .width(24.dp)
+                                .height(4.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.primary,
+                                    RoundedCornerShape(2.dp)
+                                )
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("$trendWindowDays-day trend", style = MaterialTheme.typography.labelSmall)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                                    CircleShape
+                                )
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("Individual rating", style = MaterialTheme.typography.labelSmall)
+                    }
                 }
 
                 Text(

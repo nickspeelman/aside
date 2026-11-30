@@ -2,6 +2,21 @@
 
 Aside is currently alpha software. Privacy- and data-safety-related changes are called out explicitly rather than hidden inside generic maintenance notes.
 
+## 2.0.0-alpha8.22
+
+### Fixes
+- Centered the Share image and Save image buttons below charts.
+
+## 2.0.0-alpha8.21
+
+### Fixes
+- Centered the in-app chart legends, including wrapped rows on Daily Trends and hashtag trends.
+
+## 2.0.0-alpha8.20
+
+### Fixes
+- Wrapped the Daily Trends chart legend so the Daily average label stays visible on narrow screens.
+
 ## 2.0.0-alpha8.19
 
 ### Documentation

@@ -1,5 +1,8 @@
 package com.nickspeelman.localjournal.ui
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -641,41 +644,36 @@ private fun DailyTrendReport(
             series.getOrNull(index)?.takeIf { it.average != null }?.let { selectedDay = it }
         }
     )
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .width(24.dp)
-                .height(4.dp)
-                .background(
-                    color = MaterialTheme.colorScheme.primary,
-                    shape = RoundedCornerShape(2.dp)
-                )
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            if (previousPeriodDays != null) "Current $previousPeriodDays days" else "${trendWindowDays}-day trend",
-            style = MaterialTheme.typography.labelSmall
-        )
-        if (previousPeriodDays != null && previousAverage != null) {
-            Spacer(Modifier.width(16.dp))
-            Text("┄┄", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.width(6.dp))
-            Text("Previous $previousPeriodDays days", style = MaterialTheme.typography.labelSmall)
+    ChartLegend {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .width(24.dp)
+                    .height(4.dp)
+                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp))
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                if (previousPeriodDays != null) "Current $previousPeriodDays days" else "${trendWindowDays}-day trend",
+                style = MaterialTheme.typography.labelSmall
+            )
         }
-        Spacer(Modifier.width(16.dp))
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .background(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-                    shape = CircleShape
-                )
-        )
-        Spacer(Modifier.width(8.dp))
-        Text("Daily average", style = MaterialTheme.typography.labelSmall)
+        if (previousPeriodDays != null && previousAverage != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("┄┄", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(6.dp))
+                Text("Previous $previousPeriodDays days", style = MaterialTheme.typography.labelSmall)
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f), CircleShape)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text("Daily average", style = MaterialTheme.typography.labelSmall)
+        }
     }
     ReportSampleCount(count)
     ChartExportActions(
@@ -688,6 +686,18 @@ private fun DailyTrendReport(
             comparisonLabel = previousPeriodDays?.let { "Previous $it days" }
         )
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ChartLegend(content: @Composable () -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        content()
+    }
 }
 
 private fun topHashtagsForEntries(entries: List<MoodEntry>): List<String> {
