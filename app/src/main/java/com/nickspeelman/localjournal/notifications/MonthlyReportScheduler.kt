@@ -20,7 +20,12 @@ object MonthlyReportScheduler {
 
     suspend fun ensureScheduled(context: Context) {
         val settings = SettingsManager(context.applicationContext).settingsFlow.first()
-        reschedule(context, settings)
+        if (shouldScheduleSeparate(settings)) {
+            // An overdue request may still be waiting for WorkManager to run it.
+            enqueueNext(context, settings, ExistingWorkPolicy.KEEP)
+        } else {
+            WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK_NAME)
+        }
     }
 
     fun reschedule(context: Context, settings: UserSettings) {

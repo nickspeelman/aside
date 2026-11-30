@@ -38,7 +38,7 @@ object RandomPromptAlarmScheduler {
         cancelLegacyWorkManagerSchedule(appContext)
         val settings = SettingsManager(appContext).settingsFlow.first()
 
-        if (settings.isPaused) {
+        if (settings.isPaused || AdaptiveCheckIns.read(appContext).level == 3) {
             cancel(appContext)
             return
         }
@@ -111,12 +111,26 @@ object RandomPromptAlarmScheduler {
         includeCurrentWindow: Boolean
     ) {
         val now = System.currentTimeMillis()
+        val pace = AdaptiveCheckIns.read(context)
+        if (pace.level == 3) {
+            cancel(context)
+            return
+        }
+        val effectiveCount = when (pace.level) {
+            1 -> (settings.promptsPerDay / 2).coerceAtLeast(1)
+            2 -> 1
+            else -> settings.promptsPerDay
+        }
+        val earliest = maxOf(now, pace.pendingUntil)
+        val base = if (pace.level == 2) {
+            maxOf(earliest, pace.lastPromptAt + TimeUnit.DAYS.toMillis(7))
+        } else earliest
         val delayMinutes = NotificationScheduler.calculateNextDelayMinutes(
-            nowMillis = now,
-            settings = settings,
-            includeCurrentWindow = includeCurrentWindow
+            nowMillis = base,
+            settings = settings.copy(promptsPerDay = effectiveCount),
+            includeCurrentWindow = includeCurrentWindow || pace.level == 2
         )
-        val triggerAt = now + TimeUnit.MINUTES.toMillis(delayMinutes)
+        val triggerAt = base + TimeUnit.MINUTES.toMillis(delayMinutes)
 
         prefs(context).edit().putLong(KEY_NEXT_TRIGGER_AT, triggerAt).apply()
         registerAlarm(context, triggerAt)

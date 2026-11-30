@@ -273,7 +273,9 @@ private fun AsideRoot(
     scheduleWork: () -> Unit
 ) {
     val viewModel: MoodViewModel = viewModel(
-        factory = MoodViewModelFactory(repository, settingsManager, manualBackupManager)
+        factory = MoodViewModelFactory(repository, settingsManager, manualBackupManager) {
+            com.nickspeelman.localjournal.notifications.AdaptiveCheckIns.ratedCheckIn(activity.applicationContext)
+        }
     )
     val scope = rememberCoroutineScope()
 
@@ -737,7 +739,7 @@ private fun MainScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             // Capture stays available even while journal reading is locked.
-            if (currentRoute in setOf("home", "history", "reports", "settings")) {
+            if (currentRoute == "home") {
                 ExtendedFloatingActionButton(
                     onClick = { showAddEntryDialog = true },
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },

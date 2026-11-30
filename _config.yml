@@ -1,6 +1,8 @@
 title: Aside
 description: A quiet, local-first Android mood journal
 theme: minima
+header_pages:
+  - PRIVACY.md
 markdown: kramdown
 exclude:
   - app

@@ -23,6 +23,11 @@ import android.content.pm.ApplicationInfo
 import com.nickspeelman.localjournal.backup.AndroidBackupPolicy
 import com.nickspeelman.localjournal.data.UserSettings
 import com.nickspeelman.localjournal.data.ManualBackupState
+import com.nickspeelman.localjournal.notifications.AdaptiveCheckIns
+import com.nickspeelman.localjournal.notifications.CheckInPace
+import com.nickspeelman.localjournal.notifications.RandomPromptAlarmScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -320,6 +325,11 @@ fun SettingsScreen(
 
             when (settingsSection) {
                 SettingsSection.CHECK_INS -> {
+        val scope = rememberCoroutineScope()
+        val revision by AdaptiveCheckIns.revision.collectAsState()
+        val pace by produceState(CheckInPace(), context, revision) {
+            value = kotlinx.coroutines.withContext(Dispatchers.IO) { AdaptiveCheckIns.read(context) }
+        }
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(text = "Frequency", style = MaterialTheme.typography.titleMedium)
@@ -330,7 +340,7 @@ fun SettingsScreen(
                     onExpandedChange = { expanded = !expanded }
                 ) {
                     TextField(
-                        value = "$promptsPerDay prompts per day",
+                        value = "Up to $promptsPerDay per day",
                         onValueChange = {},
                         readOnly = true,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
@@ -356,6 +366,23 @@ fun SettingsScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(16.dp))
+                Text("Aside sends fewer prompts when they go unanswered and gradually sends them more often when you check in regularly.")
+                val currentPace = when (pace.level) {
+                    1 -> "Currently up to ${(promptsPerDay / 2).coerceAtLeast(1)} per day."
+                    2 -> "Currently about once a week."
+                    3 -> "Currently paused after unanswered prompts."
+                    else -> null
+                }
+                if (!settings.isPaused && currentPace != null) {
+                    Text(currentPace)
+                    TextButton(onClick = {
+                        scope.launch(Dispatchers.IO) {
+                            AdaptiveCheckIns.update(context) { CheckInPace() }
+                            RandomPromptAlarmScheduler.reschedule(context)
+                        }
+                    }) { Text("Resume check-ins") }
+                }
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = "Unanswered check-in expires after",

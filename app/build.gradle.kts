@@ -69,8 +69,8 @@ android {
         applicationId = "com.nickspeelman.localjournal"
         minSdk = 26
         targetSdk = 37
-        versionCode = 37
-        versionName = "2.0.0-alpha8.12"
+        versionCode = 42
+        versionName = "2.0.0-alpha8.17"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

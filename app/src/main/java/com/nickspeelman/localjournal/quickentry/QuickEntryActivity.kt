@@ -51,7 +51,7 @@ class QuickEntryActivity : ComponentActivity() {
         val app = applicationContext
         val writer = JournalEntryWriter(
             MoodRepository(MoodDatabase.getDatabase(app).moodDao(), ManualBackupManager(app))
-        )
+        ) { com.nickspeelman.localjournal.notifications.AdaptiveCheckIns.ratedCheckIn(app) }
         val factory = QuickEntryViewModelFactory(writer)
 
         setContent {

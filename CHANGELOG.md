@@ -2,6 +2,35 @@
 
 Aside is currently alpha software. Privacy- and data-safety-related changes are called out explicitly rather than hidden inside generic maintenance notes.
 
+## 2.0.0-alpha8.17
+
+### Fixes
+- Kept the manual Check in button on Home so it no longer covers controls at the bottom of other screens.
+
+## 2.0.0-alpha8.16
+
+### Documentation
+- Linked the privacy policy from the website's top navigation and home page description.
+
+## 2.0.0-alpha8.15
+
+### Documentation
+- Expanded the project home page with a short description of Aside.
+
+## 2.0.0-alpha8.14
+
+### User experience
+- Unanswered check-in prompts gradually become less frequent and can pause. Regular rated check-ins restore the pace in steps up to the frequency chosen in Settings.
+- Check-in settings explain the current pace and offer an option to resume the chosen frequency.
+
+### Privacy
+- Adaptive prompt scheduling state stays on the device and is excluded from backups.
+
+## 2.0.0-alpha8.13
+
+### Fixes
+- Opening Aside now preserves pending standalone monthly reports, including reports Android has delayed.
+
 ## 2.0.0-alpha8.12
 
 ### User experience

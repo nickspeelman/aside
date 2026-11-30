@@ -22,10 +22,11 @@ import kotlinx.coroutines.flow.stateIn
 class MoodViewModel(
     private val repository: MoodRepository,
     private val settingsManager: SettingsManager,
-    private val manualBackupManager: ManualBackupManager
+    private val manualBackupManager: ManualBackupManager,
+    onRatedCheckIn: suspend () -> Unit = {}
 ) : ViewModel() {
 
-    private val entryWriter = JournalEntryWriter(repository)
+    private val entryWriter = JournalEntryWriter(repository, onRatedCheckIn)
 
     val allEntries: StateFlow<List<MoodEntry>> = repository.allEntries
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -122,12 +123,13 @@ class MoodViewModel(
 class MoodViewModelFactory(
     private val repository: MoodRepository,
     private val settingsManager: SettingsManager,
-    private val manualBackupManager: ManualBackupManager
+    private val manualBackupManager: ManualBackupManager,
+    private val onRatedCheckIn: suspend () -> Unit = {}
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(MoodViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return MoodViewModel(repository, settingsManager, manualBackupManager) as T
+            return MoodViewModel(repository, settingsManager, manualBackupManager, onRatedCheckIn) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

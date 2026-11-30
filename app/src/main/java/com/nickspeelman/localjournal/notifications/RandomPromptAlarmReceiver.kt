@@ -23,12 +23,23 @@ class RandomPromptAlarmReceiver : BroadcastReceiver() {
                         // Posting the notification is quick and completely local.
                         val settingsManager = SettingsManager(appContext)
                         val settings = settingsManager.settingsFlow.first()
-                        if (NotificationScheduler.isWithinWakingWindow(System.currentTimeMillis(), settings)) {
+                        val now = System.currentTimeMillis()
+                        val (previous, pace) = AdaptiveCheckIns.update(appContext) { it.settle(now) }
+                        if (pace.level < 3 && pace.level == previous.level && pace.pendingUntil == 0L &&
+                            NotificationScheduler.isWithinWakingWindow(now, settings)
+                        ) {
                             val privacy = settingsManager.privacySettingsFlow.first()
-                            NotificationHelper(appContext).showMoodPrompt(
+                            val posted = NotificationHelper(appContext).showMoodPrompt(
                                 privacy,
                                 settings.checkInNotificationTimeoutMinutes
                             )
+                            if (posted) {
+                                AdaptiveCheckIns.update(appContext) {
+                                    it.copy(lastPromptAt = now, pendingUntil = now + java.util.concurrent.TimeUnit.MINUTES
+                                        .toMillis(settings.checkInNotificationTimeoutMinutes.toLong()
+                                            .takeIf { it > 0 } ?: 60L))
+                                }
+                            }
                         }
                         RandomPromptAlarmScheduler.scheduleAfterPrompt(appContext, settings)
                     }

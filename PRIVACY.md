@@ -1,13 +1,13 @@
 ---
 layout: default
-title: Aside Privacy Policy
+title: Privacy Policy
 permalink: /privacy/
 ---
 
 # Aside Privacy Policy
 
 **Effective date: October 7, 2026**  
-**Last updated: November 3, 2026**
+**Last updated: November 30, 2026**
 
 Aside is developed and maintained by Nick Speelman. Aside is designed so that the developer does not need to receive your journal data in order for the app to work. This privacy policy is maintained in the same public source repository as Aside so changes to it can be reviewed through the repository's commit history.
 
@@ -63,6 +63,8 @@ Aside provides privacy controls for lock-screen notification content and whether
 Android's notification settings, lock-screen behavior, connected-device services, and third-party notification-access apps remain outside Aside's full control. Aside cannot guarantee that every system component or third-party bridge will honor every request identically.
 
 Aside's notification channels are configured to be silent by default. Users can change notification behavior in Android settings.
+
+Aside keeps limited scheduling state on this device to reduce unanswered check-in prompts and gradually restore their frequency when you check in regularly. This state is excluded from backup and is used only to schedule prompts.
 
 ## Beta feedback and support
 

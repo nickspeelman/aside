@@ -66,7 +66,7 @@ class MoodReplyReceiver : BroadcastReceiver() {
 
                 val db = MoodDatabase.getDatabase(appContext)
                 val repository = MoodRepository(db.moodDao(), ManualBackupManager(appContext))
-                val writer = JournalEntryWriter(repository)
+                val writer = JournalEntryWriter(repository) { AdaptiveCheckIns.ratedCheckIn(appContext) }
                 val entryId = writer.create(rating, "") ?: return@launch
 
                 NotificationHelper(appContext).showRatingSavedPrompt(
@@ -132,7 +132,7 @@ class MoodReplyReceiver : BroadcastReceiver() {
 
                 val db = MoodDatabase.getDatabase(appContext)
                 val repository = MoodRepository(db.moodDao(), ManualBackupManager(appContext))
-                val writer = JournalEntryWriter(repository)
+                val writer = JournalEntryWriter(repository) { AdaptiveCheckIns.ratedCheckIn(appContext) }
                 if (entryId != NO_ENTRY_ID) {
                     if (!writer.attachContent(entryId, replyText)) {
                         // Defensive fallback: preserve submitted text if the referenced rating disappeared.
@@ -231,7 +231,7 @@ class MoodReplyReceiver : BroadcastReceiver() {
 
                 val db = MoodDatabase.getDatabase(appContext)
                 val repository = MoodRepository(db.moodDao(), ManualBackupManager(appContext))
-                val writer = JournalEntryWriter(repository)
+                val writer = JournalEntryWriter(repository) { AdaptiveCheckIns.ratedCheckIn(appContext) }
                 writer.createCompact(replyText)
 
                 NotificationManagerCompat.from(appContext).cancel(
