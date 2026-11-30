@@ -1,3 +1,9 @@
+---
+layout: default
+title: Claims
+permalink: /claims/
+---
+
 # Aside claims ledger
 
 This file connects Aside's privacy/product claims to the code or process that supports them, and states the important limits. It is meant to make the project's promises inspectable rather than asking users to take them on faith.

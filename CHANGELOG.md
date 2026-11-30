@@ -2,6 +2,11 @@
 
 Aside is currently alpha software. Privacy- and data-safety-related changes are called out explicitly rather than hidden inside generic maintenance notes.
 
+## 2.0.0-alpha8.19
+
+### Documentation
+- Added the Claims ledger to the website navigation.
+
 ## 2.0.0-alpha8.18
 
 ### Documentation

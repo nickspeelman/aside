@@ -4,6 +4,7 @@ theme: minima
 header_pages:
   - index.md
   - COMMITMENTS.md
+  - CLAIMS.md
   - PRIVACY.md
   - SECURITY.md
 markdown: kramdown
