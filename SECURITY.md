@@ -1,3 +1,9 @@
+---
+layout: default
+title: Security
+permalink: /security/
+---
+
 # Security policy
 
 If you believe you have found a security or privacy vulnerability in Aside, please report it privately to **asidehelp@nickspeelman.com**.

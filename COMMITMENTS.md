@@ -1,3 +1,9 @@
+---
+layout: default
+title: Commitments
+permalink: /commitments/
+---
+
 # Aside commitments
 
 A lot of modern software is built around taking more: more of your attention, more of your data, and more money over time.

@@ -2,7 +2,10 @@ title: Aside
 description: A quiet, local-first Android mood journal
 theme: minima
 header_pages:
+  - index.md
+  - COMMITMENTS.md
   - PRIVACY.md
+  - SECURITY.md
 markdown: kramdown
 exclude:
   - app
@@ -13,6 +16,4 @@ exclude:
   - settings.gradle.kts
   - gradle.properties
   - LICENSE
-  - SECURITY.md
-  - COMMITMENTS.md
   - TRADEMARKS.md

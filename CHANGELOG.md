@@ -2,6 +2,11 @@
 
 Aside is currently alpha software. Privacy- and data-safety-related changes are called out explicitly rather than hidden inside generic maintenance notes.
 
+## 2.0.0-alpha8.18
+
+### Documentation
+- Simplified the website home page and expanded its navigation to Home, Commitments, Privacy Policy, and Security.
+
 ## 2.0.0-alpha8.17
 
 ### Fixes
