@@ -1,5 +1,8 @@
 package com.nickspeelman.localjournal.data
 
+import java.time.Instant
+import java.time.ZoneId
+
 
 /**
  * Converts the compact check-in format used by notification replies into a MoodEntry.
@@ -61,12 +64,16 @@ object MoodInputParser {
         val preservedContent = content.trim()
         val hashtags = HashtagUtils.extractFromContent(preservedContent).joinToString(",")
 
+        val now = Instant.now()
         return MoodEntry(
             rating = rating?.coerceIn(1, 5),
             // Keep hashtags in the note exactly where the user wrote them. The separate hashtags
             // column is an index for filtering/analytics, not a second user-facing text field.
             note = preservedContent,
-            hashtags = hashtags
+            hashtags = hashtags,
+            timestamp = now.toEpochMilli(),
+            utcOffsetSeconds = ZoneId.systemDefault().rules.getOffset(now).totalSeconds,
+            utcOffsetEstimated = false
         )
     }
 

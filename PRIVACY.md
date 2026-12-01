@@ -7,7 +7,7 @@ permalink: /privacy/
 # Aside Privacy Policy
 
 **Effective date: October 7, 2026**  
-**Last updated: November 30, 2026**
+**Last updated: December 1, 2026**
 
 Aside is developed and maintained by Nick Speelman. Aside is designed so that the developer does not need to receive your journal data in order for the app to work. This privacy policy is maintained in the same public source repository as Aside so changes to it can be reviewed through the repository's commit history.
 
@@ -25,6 +25,8 @@ Aside is developed and maintained by Nick Speelman. Aside is designed so that th
 Aside stores the information needed to provide the journal on your device. This can include mood ratings, journal notes, hashtags, timestamps, app preferences, privacy settings, report settings, and local backup-status information.
 
 Aside does not require an Aside account and does not maintain a server-side profile for you.
+
+Journal entries store the device's UTC offset at check-in so time-of-day reports can use the local clock time. Older entries without an offset are marked as estimated using the device time zone when the journal is upgraded or restored. The offset can suggest a time zone or travel pattern. Aside includes it in JSON journal backups, including journal copies eligible for Android-managed backup or transfer.
 
 ## Network access, analytics, advertising, and tracking
 

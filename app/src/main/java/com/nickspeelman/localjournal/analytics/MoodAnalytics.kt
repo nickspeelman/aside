@@ -5,7 +5,6 @@ import com.nickspeelman.localjournal.data.UserSettings
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.exp
@@ -145,14 +144,11 @@ object MoodAnalytics {
     ): List<TimeOfDayPoint> {
         val window = trackingWindow(settings)
         val observations = entries.asSequence()
-            .map { it to it.localDateTime(zoneId) }
-            .filter { (_, dateTime) ->
-                !dateTime.toLocalDate().isBefore(startDate) &&
-                    !dateTime.toLocalDate().isAfter(endDate)
-            }
-            .mapNotNull { (entry, dateTime) ->
+            .filter { it.localDate(zoneId) in startDate..endDate }
+            .mapNotNull { entry ->
                 val rating = entry.rating ?: return@mapNotNull null
-                val offset = trackingOffsetMinutes(dateTime.toLocalTime(), window) ?: return@mapNotNull null
+                val offset = trackingOffsetMinutes(entry.localDateTime(zoneId).toLocalTime(), window)
+                    ?: return@mapNotNull null
                 offset.toDouble() to rating.toDouble()
             }
             .toList()
@@ -294,10 +290,8 @@ object MoodAnalytics {
         val window = trackingWindow(settings)
         return entries.count { entry ->
             if (entry.rating == null) return@count false
-            val dateTime = entry.localDateTime(zoneId)
-            !dateTime.toLocalDate().isBefore(startDate) &&
-                !dateTime.toLocalDate().isAfter(endDate) &&
-                trackingOffsetMinutes(dateTime.toLocalTime(), window) != null
+            entry.localDate(zoneId) in startDate..endDate &&
+                trackingOffsetMinutes(entry.localDateTime(zoneId).toLocalTime(), window) != null
         }
     }
 
@@ -326,8 +320,6 @@ object MoodAnalytics {
     private fun MoodEntry.localDate(zoneId: ZoneId): LocalDate =
         Instant.ofEpochMilli(timestamp).atZone(zoneId).toLocalDate()
 
-    private fun MoodEntry.localDateTime(zoneId: ZoneId): LocalDateTime =
-        Instant.ofEpochMilli(timestamp).atZone(zoneId).toLocalDateTime()
 
 
     private fun List<Int>.averageOrNull(): Double? = if (isEmpty()) null else average()

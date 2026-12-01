@@ -2,6 +2,12 @@
 
 Aside is currently alpha software. Privacy- and data-safety-related changes are called out explicitly rather than hidden inside generic maintenance notes.
 
+## 2.0.0-alpha9.0
+
+### Reports and backups
+- Time-of-day reports use the device's UTC offset saved with each check-in, so travel no longer shifts new check-ins into the wrong part of the day. Older entries use a marked estimate based on the device time zone at upgrade or restore.
+- JSON journal backups now include a data dictionary, each entry's UTC offset, and whether it was estimated. The offset can suggest a time zone or travel pattern.
+
 ## 2.0.0-alpha8.22.1
 
 ### Distribution

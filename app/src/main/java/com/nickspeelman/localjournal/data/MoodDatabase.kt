@@ -6,8 +6,10 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import java.time.Instant
+import java.time.ZoneId
 
-@Database(entities = [MoodEntry::class], version = 2, exportSchema = true)
+@Database(entities = [MoodEntry::class], version = 3, exportSchema = true)
 abstract class MoodDatabase : RoomDatabase() {
     abstract fun moodDao(): MoodDao
 
@@ -44,6 +46,24 @@ abstract class MoodDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE mood_entries ADD COLUMN utcOffsetSeconds INTEGER")
+                db.execSQL("ALTER TABLE mood_entries ADD COLUMN utcOffsetEstimated INTEGER NOT NULL DEFAULT 1")
+                val rules = ZoneId.systemDefault().rules
+                db.compileStatement("UPDATE mood_entries SET utcOffsetSeconds = ? WHERE id = ?").use { update ->
+                    db.query("SELECT id, timestamp FROM mood_entries ORDER BY id").use { rows ->
+                        while (rows.moveToNext()) {
+                            val instant = Instant.ofEpochMilli(rows.getLong(1))
+                            update.bindLong(1, rules.getOffset(instant).totalSeconds.toLong())
+                            update.bindLong(2, rows.getLong(0))
+                            update.executeUpdateDelete()
+                        }
+                    }
+                }
+            }
+        }
+
         fun getDatabase(context: Context): MoodDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -51,7 +71,7 @@ abstract class MoodDatabase : RoomDatabase() {
                     MoodDatabase::class.java,
                     "mood_database"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { INSTANCE = it }
             }

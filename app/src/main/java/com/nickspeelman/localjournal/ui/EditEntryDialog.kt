@@ -186,18 +186,18 @@ fun EditEntryDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    val timestamp = selectedDate
-                        .atTime(selectedTime)
-                        .atZone(zoneId)
-                        .toInstant()
-                        .toEpochMilli()
+                    val editedDateTime = selectedDate.atTime(selectedTime)
+                    val changed = editedDateTime != originalDateTime.toLocalDateTime()
+                    val edited = editedDateTime.atZone(zoneId)
                     val parsed = MoodInputParser.parseContent(rating, content)
                     onSave(
                         entry.copy(
                             rating = parsed.rating,
                             note = parsed.note,
                             hashtags = parsed.hashtags,
-                            timestamp = timestamp
+                            timestamp = if (changed) edited.toInstant().toEpochMilli() else entry.timestamp,
+                            utcOffsetSeconds = if (changed) edited.offset.totalSeconds else entry.utcOffsetSeconds,
+                            utcOffsetEstimated = if (changed) false else entry.utcOffsetEstimated
                         )
                     )
                 }

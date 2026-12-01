@@ -64,6 +64,24 @@ class MoodAnalyticsTest {
     }
 
     @Test
+    fun timeOfDayUsesRecordedClockTimeAfterTravel() {
+        val date = LocalDate.of(2026, 9, 22)
+        val settings = settings(wakeHour = 8, bedtimeHour = 22)
+        // 03:00 in New York is 16:00 in Tokyo.
+        val checkIn = entry(4, "2026-09-22T03:00").copy(
+            utcOffsetSeconds = 9 * 3600,
+            utcOffsetEstimated = false
+        )
+
+        assertEquals(1, MoodAnalytics.entriesInTrackingWindowCount(listOf(checkIn), date, date, settings, zone))
+        assertTrue(MoodAnalytics.timeOfDaySeries(listOf(checkIn), date, date, settings, zone)
+            .any { it.average?.let { average -> kotlin.math.abs(average - 4.0) < 0.001 } == true })
+        assertEquals(0, MoodAnalytics.entriesInTrackingWindowCount(
+            listOf(checkIn.copy(utcOffsetSeconds = null)), date, date, settings, zone
+        ))
+    }
+
+    @Test
     fun weekdaySeries_leavesMissingWeekdaysNull() {
         val start = LocalDate.of(2026, 9, 21) // Monday
         val entries = listOf(

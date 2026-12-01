@@ -200,7 +200,7 @@ object MonthlyReportAnalytics {
         Instant.ofEpochMilli(timestamp).atZone(zoneId).toLocalDate()
 
     private fun MoodEntry.localTime(zoneId: ZoneId): LocalTime =
-        Instant.ofEpochMilli(timestamp).atZone(zoneId).toLocalTime()
+        localDateTime(zoneId).toLocalTime()
 
 
     private fun List<Int>.averageOrNull(): Double? = if (isEmpty()) null else average()

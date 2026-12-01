@@ -440,6 +440,17 @@ private fun TimeOfDayReport(
         )
     )
     ReportSampleCount(count)
+    val estimatedCount = remember(entries, settings, range, zoneId) {
+        MoodAnalytics.entriesInTrackingWindowCount(
+            entries.filter { it.utcOffsetEstimated }, range.start, range.end, settings, zoneId
+        )
+    }
+    if (estimatedCount > 0) {
+        Text(
+            "Local times are estimated for $estimatedCount of these check-ins.",
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
     val summary = remember(entries, settings, range, zoneId) {
         RangeReportAnalytics.build(entries, settings, range.start, range.end, zoneId)
     }

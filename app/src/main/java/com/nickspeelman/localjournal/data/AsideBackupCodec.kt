@@ -4,6 +4,7 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.time.Instant
+import java.time.ZoneId
 
 object AsideBackupCodec {
     const val FORMAT = "aside-backup"
@@ -41,12 +42,28 @@ object AsideBackupCodec {
                     .put("code", appVersionCode)
             )
             .put("entryCount", entries.size)
+            .put("dataDictionary", JSONObject()
+                .put("description", "Full-fidelity Aside journal backup. Settings are excluded.")
+                .put("privacy", "This readable file contains private journal data.")
+                .put("entries", JSONObject()
+                    .put("id", "Internal entry identifier. Use timestamps for chronology.")
+                    .put("rating", "Integer from 1 (worst) to 5 (best), or null if unrated.")
+                    .put("timestampEpochMillis", "Entry instant in milliseconds since the Unix epoch.")
+                    .put("utcOffsetSeconds", "Seconds east (positive) or west (negative) of UTC. Add to the entry instant to obtain its local date and clock time.")
+                    .put("utcOffsetEstimated", "True when the original offset was unavailable and estimated using the device time zone at upgrade or restore, with its rules for the entry date.")
+                    .put("note", "Saved journal text, which may include inline hashtags.")
+                    .put("hashtags", "Comma-separated hashtag index. May be empty.")
+                )
+            )
 
         val jsonEntries = JSONArray()
+        val rules = ZoneId.systemDefault().rules
         entries.sortedBy { it.id }.forEach { entry ->
             val jsonEntry = JSONObject()
                 .put("id", entry.id)
                 .put("timestampEpochMillis", entry.timestamp)
+                .put("utcOffsetSeconds", entry.utcOffsetSeconds ?: rules.getOffset(Instant.ofEpochMilli(entry.timestamp)).totalSeconds)
+                .put("utcOffsetEstimated", entry.utcOffsetSeconds == null || entry.utcOffsetEstimated)
                 .put("note", entry.note)
                 .put("hashtags", entry.hashtags)
             if (entry.rating == null) {
@@ -136,6 +153,7 @@ object AsideBackupCodec {
         }
 
         val seenIds = mutableSetOf<Int>()
+        val rules = ZoneId.systemDefault().rules
         val entries = ArrayList<MoodEntry>(entriesArray.length())
         for (index in 0 until entriesArray.length()) {
             val item = try {
@@ -172,13 +190,27 @@ object AsideBackupCodec {
 
             val note = requireString(item, "note", "note", index)
             val hashtags = requireString(item, "hashtags", "hashtags", index)
+            val hasOffsetMetadata = item.has("utcOffsetSeconds") || item.has("utcOffsetEstimated")
+            val offset = if (hasOffsetMetadata) {
+                requireInt(item, "utcOffsetSeconds", "UTC offset", index).also {
+                    if (it !in -64800..64800) throw fieldError("UTC offset", index)
+                }
+            } else {
+                rules.getOffset(Instant.ofEpochMilli(timestamp)).totalSeconds
+            }
+            val estimated = if (hasOffsetMetadata) {
+                item.opt("utcOffsetEstimated") as? Boolean
+                    ?: throw fieldError("UTC offset estimate flag", index)
+            } else true
 
             entries += MoodEntry(
                 id = id,
                 rating = rating,
                 note = note,
                 hashtags = hashtags,
-                timestamp = timestamp
+                timestamp = timestamp,
+                utcOffsetSeconds = offset,
+                utcOffsetEstimated = estimated
             )
         }
 
