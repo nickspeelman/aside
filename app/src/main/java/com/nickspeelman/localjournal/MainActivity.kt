@@ -285,7 +285,19 @@ private fun AsideRoot(
     val backupPolicyStore = remember { BackupPolicyStore(activity.applicationContext) }
     var alpha4BackupIntroPending by remember { mutableStateOf(false) }
 
+    val averagesNotice = remember { java.io.File(activity.noBackupFilesDir, "mood_averages_notice") }
+    var averagesNoticePending by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
+        averagesNoticePending = withContext(Dispatchers.IO) {
+            if (!averagesNotice.exists()) {
+                val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
+                val upgraded = info.lastUpdateTime > info.firstInstallTime
+                val pending = upgraded && repository.allEntries.first().isNotEmpty()
+                averagesNotice.writeText(if (pending) "pending" else "done")
+            }
+            averagesNotice.readText() == "pending"
+        }
         settingsManager.initializeAlpha2(isFreshInstall)
         val wasAlreadyAlpha4 = settingsManager.initializeAlpha4(isFreshInstall)
         backupPolicy = withContext(Dispatchers.IO) {
@@ -338,6 +350,11 @@ private fun AsideRoot(
             viewModel = viewModel,
             privacySettings = privacySettings,
             backupPolicy = backupPolicy,
+            averagesNoticePending = averagesNoticePending,
+            onDismissAveragesNotice = {
+                withContext(Dispatchers.IO) { averagesNotice.writeText("done") }
+                averagesNoticePending = false
+            },
             alpha4BackupIntroPending = alpha4BackupIntroPending,
             onDismissAlpha4BackupIntro = {
                 settingsManager.dismissAlpha4BackupIntroduction()
@@ -371,6 +388,8 @@ private fun MainScreen(
     viewModel: MoodViewModel,
     privacySettings: PrivacySettings,
     backupPolicy: AndroidBackupPolicy,
+    averagesNoticePending: Boolean,
+    onDismissAveragesNotice: suspend () -> Unit,
     alpha4BackupIntroPending: Boolean,
     onDismissAlpha4BackupIntro: suspend () -> Unit,
     onBackupPolicyChanged: suspend (AndroidBackupPolicy) -> Unit,
@@ -691,6 +710,33 @@ private fun MainScreen(
     val canReadJournal = !privacySettings.requireJournalUnlock || journalUnlocked
     val privacySummary = remember(privacySettings, backupPolicy) {
         PrivacySummaryBuilder.build(privacySettings, Build.VERSION.SDK_INT, backupPolicy)
+    }
+
+    if (averagesNoticePending && canReadJournal && !privacyIntroPending && !alpha4BackupIntroPending &&
+        notificationNoteRequest == null && !notificationEntryRequest && !notificationEntryDialogActive &&
+        !showAddEntryDialog
+    ) {
+        var showDetails by rememberSaveable { mutableStateOf(false) }
+        val dismiss = { scope.launch { onDismissAveragesNotice() }; Unit }
+        AlertDialog(
+            onDismissRequest = dismiss,
+            title = { Text("Mood averages have changed") },
+            text = {
+                Text(if (showDetails) {
+                    "Aside now averages your ratings for each day first. In period summaries, daily trends, " +
+                        "and weekday charts, each day with a rating counts equally. Days without ratings are skipped.\n\n" +
+                        "Hashtag averages still use individual tagged ratings, and time-of-day averages still use " +
+                        "individual ratings from the relevant times. Your original entries are unchanged."
+                } else {
+                    "We tweaked how some averages are calculated to make them more meaningful. " +
+                        "If you notice a shift in your averages after updating, this may be why."
+                })
+            },
+            confirmButton = { TextButton(onClick = dismiss) { Text(if (showDetails) "Done" else "Got it") } },
+            dismissButton = if (showDetails) null else {
+                { TextButton(onClick = { showDetails = true }) { Text("Learn more") } }
+            }
+        )
     }
 
     if (privacyIntroPending && notificationNoteRequest == null && !notificationEntryRequest && !notificationEntryDialogActive) {

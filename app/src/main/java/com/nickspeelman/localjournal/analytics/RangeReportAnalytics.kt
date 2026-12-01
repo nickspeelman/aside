@@ -79,8 +79,10 @@ object RangeReportAnalytics {
         return Report(
             startDate = startDate,
             endDate = endDate,
-            average = currentEntries.mapNotNull { it.rating }.average(),
-            previousAverage = previousEntries.mapNotNull { it.rating }.averageOrNull(),
+            average = byDate.values.average(),
+            previousAverage = MoodAnalytics.averageObservedDays(
+                MoodAnalytics.ratedDays(previousEntries, zoneId).values.map { it.average() }
+            ),
             checkInCount = currentEntries.size,
             highest = highest,
             lowest = lowest,
@@ -92,7 +94,7 @@ object RangeReportAnalytics {
     }
 
     private fun topHashtags(entries: List<MoodEntry>): List<HashtagValue> {
-        val overall = entries.mapNotNull { it.rating }.averageOrNull()
+        val overall = entries.mapNotNull { it.rating }.takeIf { it.isNotEmpty() }?.average()
         return HashtagAnalytics.snapshot(entries).stats.mapNotNull { stat ->
             if (stat.entryCount < MIN_HASHTAG_COUNT) null
             else HashtagValue(stat.tag, stat.averageRating, stat.entryCount)
@@ -166,7 +168,6 @@ object RangeReportAnalytics {
         localDateTime(zoneId).toLocalTime()
 
 
-    private fun List<Int>.averageOrNull(): Double? = if (isEmpty()) null else average()
     private fun roundToTenth(value: Double): Double = round(value * 10.0) / 10.0
 
     private const val MIN_HASHTAG_COUNT = 2

@@ -74,16 +74,9 @@ object MoodAnalytics {
         today: LocalDate = LocalDate.now(),
         zoneId: ZoneId = ZoneId.systemDefault()
     ): HomeSummary {
-        fun averageBetween(startInclusive: LocalDate, endInclusive: LocalDate): Double? {
-            val ratings = entries.asSequence()
-                .filter {
-                    val date = it.localDate(zoneId)
-                    !date.isBefore(startInclusive) && !date.isAfter(endInclusive)
-                }
-                .mapNotNull { it.rating }
-                .toList()
-            return ratings.averageOrNull()
-        }
+        val dailyAverages = ratedDays(entries, zoneId).mapValues { (_, ratings) -> ratings.average() }
+        fun averageBetween(startInclusive: LocalDate, endInclusive: LocalDate): Double? =
+            averageObservedDays(dailyAverages.filterKeys { it in startInclusive..endInclusive }.values)
 
         val current30Start = today.minusDays(29)
         val previous30End = current30Start.minusDays(1)
@@ -177,26 +170,28 @@ object MoodAnalytics {
         }
     }
 
+    internal fun ratedDays(entries: List<MoodEntry>, zoneId: ZoneId): Map<LocalDate, List<Int>> =
+        entries.mapNotNull { entry -> entry.rating?.let { entry.localDate(zoneId) to it } }
+            .groupBy({ it.first }, { it.second })
+
+    internal fun averageObservedDays(averages: Collection<Double?>): Double? =
+        averages.filterNotNull().takeIf { it.isNotEmpty() }?.average()
+
     fun weekdaySeries(
         entries: List<MoodEntry>,
         startDate: LocalDate,
         endDate: LocalDate,
         zoneId: ZoneId = ZoneId.systemDefault()
     ): List<WeekdayPoint> {
-        val byDay = entries.asSequence()
-            .filter { it.rating != null }
-            .filter {
-                val date = it.localDate(zoneId)
-                !date.isBefore(startDate) && !date.isAfter(endDate)
-            }
-            .groupBy { it.localDate(zoneId).dayOfWeek }
+        val byDay = ratedDays(entries, zoneId).filterKeys { it in startDate..endDate }
+            .entries.groupBy { it.key.dayOfWeek }
 
         return DayOfWeek.values().map { day ->
             val dayEntries = byDay[day].orEmpty()
             WeekdayPoint(
                 day = day,
-                average = dayEntries.mapNotNull { it.rating }.averageOrNull(),
-                count = dayEntries.count { it.rating != null }
+                average = averageObservedDays(dayEntries.map { it.value.average() }),
+                count = dayEntries.sumOf { it.value.size }
             )
         }
     }
@@ -208,14 +203,7 @@ object MoodAnalytics {
         zoneId: ZoneId = ZoneId.systemDefault()
     ): List<DailyPoint> {
         if (endDate.isBefore(startDate)) return emptyList()
-        val ratingsByDate = entries.asSequence()
-            .filter { it.rating != null }
-            .filter {
-                val date = it.localDate(zoneId)
-                !date.isBefore(startDate) && !date.isAfter(endDate)
-            }
-            .groupBy { it.localDate(zoneId) }
-            .mapValues { (_, dayEntries) -> dayEntries.mapNotNull { it.rating } }
+        val ratingsByDate = ratedDays(entries, zoneId)
 
         val dates = generateSequence(startDate) { date ->
             date.plusDays(1).takeUnless { it.isAfter(endDate) }
@@ -226,14 +214,14 @@ object MoodAnalytics {
             // Calendar 7-day trailing average. Missing days stay missing rather than becoming zero;
             // available observations in the 7-day window contribute to the trend.
             val windowStart = max(0, index - 6)
-            val movingRatings = dates.subList(windowStart, index + 1)
-                .flatMap { ratingsByDate[it].orEmpty() }
+            val movingDailyAverages = dates.subList(windowStart, index + 1)
+                .map { ratingsByDate[it].orEmpty().averageOrNull() }
 
             DailyPoint(
                 date = date,
                 average = ratings.averageOrNull(),
                 count = ratings.size,
-                movingAverage7Day = movingRatings.averageOrNull()
+                movingAverage7Day = averageObservedDays(movingDailyAverages)
             )
         }
     }
@@ -251,9 +239,7 @@ object MoodAnalytics {
     }
 
     /**
-     * Weighted centered trend from daily aggregates. Missing calendar days are not treated as
-     * zero; actual check-ins near each date contribute in proportion to their count. Centering
-     * the window keeps short-range trends intuitive and lets an isolated observed day influence
+     * A centered trend gives equal weight to each rated date. An isolated observed day can influence
      * neighboring trend positions without pretending that a daily average was measured there.
      */
     fun dailyTrendValues(
@@ -267,16 +253,7 @@ object MoodAnalytics {
         return series.indices.map { index ->
             val start = max(0, index - before)
             val end = minOf(series.lastIndex, index + after)
-            var weightedSum = 0.0
-            var totalCount = 0
-            for (i in start..end) {
-                val point = series[i]
-                val average = point.average ?: continue
-                if (point.count <= 0) continue
-                weightedSum += average * point.count
-                totalCount += point.count
-            }
-            if (totalCount == 0) null else weightedSum / totalCount
+            averageObservedDays(series.subList(start, end + 1).map { it.average })
         }
     }
 

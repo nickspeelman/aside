@@ -36,6 +36,24 @@ class MoodAnalyticsTest {
     }
 
     @Test
+    fun multiDayAveragesGiveEachRatedDateEqualWeight() {
+        val monday = LocalDate.of(2026, 9, 21)
+        val entries = listOf(
+            entry(5, "2026-09-21T09:00"),
+            entry(1, "2026-09-28T09:00"),
+            entry(2, "2026-09-28T12:00"),
+            entry(3, "2026-09-28T15:00")
+        )
+        val end = monday.plusDays(7)
+        val points = MoodAnalytics.dailySeries(entries, monday, end, zone)
+        assertEquals(3.5, MoodAnalytics.homeSummary(entries, end, zone).last30Days.current!!, 0.001)
+        assertEquals(3.5, MoodAnalytics.weekdaySeries(entries, monday, end, zone).first().average!!, 0.001)
+        assertEquals(3.5, MoodAnalytics.dailyTrendValues(points, 15).last()!!, 0.001)
+        assertEquals(2.0, points.last().average!!, 0.001)
+        assertNull(points[1].average)
+    }
+
+    @Test
     fun trendDirection_comparesDisplayedTenths() {
         val metric = MoodAnalytics.ComparisonMetric(current = 3.84, previous = 3.81)
         assertEquals(MoodAnalytics.TrendDirection.FLAT, metric.direction)

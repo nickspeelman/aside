@@ -2,6 +2,12 @@
 
 Aside is currently alpha software. Privacy- and data-safety-related changes are called out explicitly rather than hidden inside generic maintenance notes.
 
+## 2.0.0-alpha9.1
+
+### Mood averages
+- Period summaries, daily trends, and weekday charts now give each day with a mood rating equal weight.
+- Added a one-time explanation for people upgrading with existing journal entries.
+
 ## 2.0.0-alpha9.0
 
 ### Reports and backups

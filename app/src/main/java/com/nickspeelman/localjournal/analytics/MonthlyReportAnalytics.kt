@@ -83,8 +83,8 @@ object MonthlyReportAnalytics {
         return Report(
             startDate = startDate,
             endDate = endDate,
-            average = currentEntries.mapNotNull { it.rating }.average(),
-            previousAverage = previousEntries.mapNotNull { it.rating }.averageOrNull(),
+            average = observedDays.mapNotNull { it.average }.average(),
+            previousAverage = MoodAnalytics.averageObservedDays(previousDays.map { it.average }),
             checkInCount = currentEntries.size,
             currentDays = currentDays,
             previousDays = previousDays,
@@ -110,7 +110,7 @@ object MonthlyReportAnalytics {
         )
     }
 
-    /** Centered seven-day weighted trend. Missing dates never count as zero. */
+    /** Centered seven-day trend with equal weight per rated date. */
     fun trendValues(days: List<DayValue>, windowDays: Int = 7): List<Double?> {
         if (days.isEmpty()) return emptyList()
         val window = windowDays.coerceAtLeast(1)
@@ -119,16 +119,7 @@ object MonthlyReportAnalytics {
         return days.indices.map { index ->
             val start = (index - before).coerceAtLeast(0)
             val end = (index + after).coerceAtMost(days.lastIndex)
-            var weightedSum = 0.0
-            var totalCount = 0
-            for (i in start..end) {
-                val day = days[i]
-                val average = day.average ?: continue
-                if (day.count <= 0) continue
-                weightedSum += average * day.count
-                totalCount += day.count
-            }
-            if (totalCount == 0) null else weightedSum / totalCount
+            MoodAnalytics.averageObservedDays(days.subList(start, end + 1).map { it.average })
         }
     }
 

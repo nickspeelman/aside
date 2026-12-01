@@ -186,7 +186,7 @@ object WeeklyReportRenderer {
             }
         }
 
-        // Use a 3-day weighted trend for both weeks. Daily averages remain visible as points for
+        // Use a 3-day trend for both weeks. Daily averages remain visible as points for
         // the current week, while the previous week stays a subdued comparison line.
         val previousTrend = WeeklyReportAnalytics.trendValues(report.previousDays, windowDays = 3)
         val currentTrend = WeeklyReportAnalytics.trendValues(report.currentDays, windowDays = 3)

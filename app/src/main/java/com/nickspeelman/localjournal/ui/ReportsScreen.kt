@@ -508,11 +508,8 @@ private fun WeekdayReport(
     )
     ReportSampleCount(count)
     val summary = remember(entries, range, zoneId) {
-        val ratings = entries.filter { e ->
-            val d = Instant.ofEpochMilli(e.timestamp).atZone(zoneId).toLocalDate()
-            e.rating != null && !d.isBefore(range.start) && !d.isAfter(range.end)
-        }.mapNotNull { it.rating }
-        if (ratings.isEmpty()) null else ratings.average()
+        MoodAnalytics.averageObservedDays(MoodAnalytics.dailySeries(entries, range.start, range.end, zoneId)
+            .map { it.average })
     }
     ChartExportActions(
         ShareableChart(
@@ -572,19 +569,12 @@ private fun DailyTrendReport(
         if (previousSeries.isEmpty()) null
         else MoodAnalytics.dailyTrendValues(previousSeries, trendWindowDays)
     }
-    fun weightedAverage(points: List<MoodAnalytics.DailyPoint>): Double? {
-        var weighted = 0.0
-        var total = 0
-        points.forEach { point ->
-            val average = point.average ?: return@forEach
-            if (point.count <= 0) return@forEach
-            weighted += average * point.count
-            total += point.count
-        }
-        return if (total == 0) null else weighted / total
+    val currentAverage = remember(series) {
+        MoodAnalytics.averageObservedDays(series.map { it.average })
     }
-    val currentAverage = remember(series) { weightedAverage(series) }
-    val previousAverage = remember(fullPreviousSeries) { weightedAverage(fullPreviousSeries) }
+    val previousAverage = remember(fullPreviousSeries) {
+        MoodAnalytics.averageObservedDays(fullPreviousSeries.map { it.average })
+    }
     val count = series.sumOf { it.count }
     val middleDate = chartStart.plusDays((dayCount - 1) / 2)
     val dateFormatter = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())

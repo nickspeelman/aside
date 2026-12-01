@@ -27,6 +27,7 @@ class WeeklyReportAnalyticsTest {
         val end = LocalDate.of(2026, 9, 20) // Sunday
         val entries = listOf(
             entry(2, "2026-09-14T09:00"),
+            entry(2, "2026-09-14T13:00"),
             entry(4, "2026-09-15T09:00"),
             entry(5, "2026-09-19T09:00"),
             entry(3, "2026-09-07T09:00"),
@@ -37,6 +38,7 @@ class WeeklyReportAnalyticsTest {
 
         assertEquals((2 + 4 + 5) / 3.0, report.average, 0.001)
         assertEquals(3.0, report.previousAverage!!, 0.001)
+        assertEquals(4, report.checkInCount)
         assertEquals(DayOfWeek.SATURDAY, report.highest!!.day)
         assertEquals(DayOfWeek.MONDAY, report.lowest!!.day)
         assertEquals(7, report.currentDays.size)
