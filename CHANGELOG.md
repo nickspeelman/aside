@@ -2,6 +2,11 @@
 
 Aside is currently alpha software. Privacy- and data-safety-related changes are called out explicitly rather than hidden inside generic maintenance notes.
 
+## 2.0.0-alpha8.22.1
+
+### Distribution
+- Rebuilt for Google Play with a new version code after the previous upload was abandoned. This build includes the chart button alignment fix from `2.0.0-alpha8.22`.
+
 ## 2.0.0-alpha8.22
 
 ### Fixes
