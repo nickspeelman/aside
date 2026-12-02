@@ -24,7 +24,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import com.nickspeelman.localjournal.analytics.MoodAnalytics
 import com.nickspeelman.localjournal.analytics.RangeReportAnalytics
@@ -440,15 +446,22 @@ private fun TimeOfDayReport(
         )
     )
     ReportSampleCount(count)
-    val estimatedCount = remember(entries, settings, range, zoneId) {
-        MoodAnalytics.entriesInTrackingWindowCount(
-            entries.filter { it.utcOffsetEstimated }, range.start, range.end, settings, zoneId
-        )
-    }
-    if (estimatedCount > 0) {
-        Text(
-            "Local times are estimated for $estimatedCount of these check-ins.",
-            style = MaterialTheme.typography.bodySmall
+    var showTimeExplanation by rememberSaveable { mutableStateOf(false) }
+    if (showTimeExplanation) {
+        AlertDialog(
+            onDismissRequest = { showTimeExplanation = false },
+            title = { Text("How times are shown") },
+            text = {
+                Text(
+                    "The chart uses the local clock time saved with each check-in. " +
+                        "A 9 a.m. check-in while traveling still counts as 9 a.m. when you get home.\n\n" +
+                        "If an older entry has no saved local time, Aside estimates it using the device’s " +
+                        "time zone at upgrade or restore, applying the rules for the date of the entry."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showTimeExplanation = false }) { Text("Close") }
+            }
         )
     }
     val summary = remember(entries, settings, range, zoneId) {
@@ -460,6 +473,25 @@ private fun TimeOfDayReport(
             checkInCount = count, averageRating = summary?.average, values = values,
             xLabels = listOf(formatTime(window.wakeTime, settings.use24Hour), formatTime(midpoint, settings.use24Hour), formatTime(window.bedtime, settings.use24Hour))
         )
+    )
+    val helpLinkColor = MaterialTheme.colorScheme.onSurfaceVariant
+    Text(
+        text = buildAnnotatedString {
+            withLink(
+                LinkAnnotation.Clickable(
+                    tag = "time-of-day-help",
+                    styles = TextLinkStyles(
+                        style = SpanStyle(color = helpLinkColor, textDecoration = TextDecoration.Underline)
+                    ),
+                    linkInteractionListener = { showTimeExplanation = true }
+                )
+            ) {
+                append("How times are shown")
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodySmall,
+        textAlign = TextAlign.Start
     )
 }
 

@@ -2,6 +2,22 @@
 
 Aside is currently alpha software. Privacy- and data-safety-related changes are called out explicitly rather than hidden inside generic maintenance notes.
 
+## 2.0.0-alpha9.5
+
+- Removed the estimated check-in count from the Time of day chart.
+
+## 2.0.0-alpha9.4
+
+- Moved the Time of day help link below the chart’s Share and Save buttons and aligned it with the chart text.
+
+## 2.0.0-alpha9.3
+
+- Made the Time of day help link read like a quiet footnote.
+
+## 2.0.0-alpha9.2
+
+- Added a short explanation of recorded and estimated local times to the Time of day report.
+
 ## 2.0.0-alpha9.1
 
 ### Mood averages
