@@ -2,6 +2,15 @@
 
 Aside is currently alpha software. Privacy- and data-safety-related changes are called out explicitly rather than hidden inside generic maintenance notes.
 
+## 2.0.0-alpha9.6
+
+### Fixes
+- Fixed enabled weekly reports not arriving by replacing the stale periodic background job with a persisted, idle-capable alarm that recovers after restarts, app updates, and clock or time-zone changes.
+- Kept weekly delivery on the selected local day and time across daylight-saving changes and ensured one failed or empty report cannot end future scheduling.
+
+### Privacy
+- Weekly alarm timing stays on the device and is excluded from backup. The fix does not request exact-alarm access.
+
 ## 2.0.0-alpha9.5
 
 - Removed the estimated check-in count from the Time of day chart.

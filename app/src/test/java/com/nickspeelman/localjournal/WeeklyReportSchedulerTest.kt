@@ -3,8 +3,11 @@ package com.nickspeelman.localjournal
 import com.nickspeelman.localjournal.data.UserSettings
 import com.nickspeelman.localjournal.notifications.WeeklyReportScheduler
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -76,8 +79,73 @@ class WeeklyReportSchedulerTest {
         val mondayJustAfterDelivery = ZonedDateTime.of(2026, 9, 28, 0, 5, 0, 0, zone)
 
         assertEquals(
-            java.time.LocalDate.of(2026, 9, 27),
+            LocalDate.of(2026, 9, 27),
             WeeklyReportScheduler.reportEndDateForExecution(mondayJustAfterDelivery, settings)
+        )
+    }
+
+    @Test
+    fun nextOneShotAlarmRecomputesTheFollowingCalendarWeek() {
+        val settings = settings(wake = 8, bed = 22).copy(
+            weeklyReportHour = 20,
+            weeklyReportMinute = 0,
+            weeklyReportUseBedtimeOffset = false
+        )
+        val justAfterDelivery = ZonedDateTime.of(2026, 9, 27, 20, 5, 0, 0, zone)
+        val target = justAfterDelivery.plus(Duration.ofMillis(
+            WeeklyReportScheduler.calculateInitialDelayMillis(justAfterDelivery, settings)
+        ))
+
+        assertEquals(LocalDate.of(2026, 10, 4), target.toLocalDate())
+        assertEquals(20, target.hour)
+        assertEquals(0, target.minute)
+    }
+
+    @Test
+    fun nextOneShotAlarmKeepsLocalTimeAcrossSpringDaylightSavingChange() {
+        val settings = settings(wake = 8, bed = 22).copy(
+            weeklyReportHour = 20,
+            weeklyReportMinute = 0,
+            weeklyReportUseBedtimeOffset = false
+        )
+        val beforeSpringChange = ZonedDateTime.of(2026, 3, 1, 20, 5, 0, 0, zone)
+        val target = beforeSpringChange.plus(Duration.ofMillis(
+            WeeklyReportScheduler.calculateInitialDelayMillis(beforeSpringChange, settings)
+        ))
+
+        assertEquals(LocalDate.of(2026, 3, 8), target.toLocalDate())
+        assertEquals(20, target.hour)
+        assertEquals(zone, target.zone)
+    }
+
+    @Test
+    fun schedulingInputsMatchTheActiveTimeMode() {
+        val relative = settings(wake = 8, bed = 22)
+        assertTrue(
+            WeeklyReportScheduler.schedulingInputsChanged(
+                relative,
+                relative.copy(sleepStartHour = 23)
+            )
+        )
+        assertFalse(
+            WeeklyReportScheduler.schedulingInputsChanged(
+                relative,
+                relative.copy(weeklyReportHour = 18)
+            )
+        )
+
+        val exact = relative.copy(weeklyReportUseBedtimeOffset = false)
+        assertTrue(
+            WeeklyReportScheduler.schedulingInputsChanged(
+                exact,
+                exact.copy(weeklyReportMinute = 30)
+            )
+        )
+        assertFalse(
+            WeeklyReportScheduler.schedulingInputsChanged(
+                exact,
+                exact.copy(sleepStartHour = 23)
+            )
         )
     }
 
